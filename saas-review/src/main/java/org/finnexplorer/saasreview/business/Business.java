@@ -1,0 +1,56 @@
+package org.finnexplorer.saasreview.business;
+
+import jakarta.persistence.*;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.Setter;
+import org.finnexplorer.saasreview.user.User;
+import org.hibernate.envers.Audited;
+import org.hibernate.envers.RelationTargetAuditMode;
+
+import java.time.LocalDateTime;
+import java.util.UUID;
+
+@Entity
+@Audited
+@Table(name = "businesses")
+@Getter
+@Setter
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
+public class Business {
+
+    @Id
+    @GeneratedValue
+    private UUID id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "owner_id", nullable = false)
+    private User owner;
+
+    @Column(nullable = false)
+    private String name;
+
+    private String description;
+
+    @ManyToOne
+    @JoinColumn(name = "business_type_id")
+    @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
+    private BusinessType businessType;
+
+    private String city;
+    private String location;
+
+    @Column(nullable = false)
+    private int version = 1;
+
+    @Column(nullable = false)
+    private LocalDateTime currentVersionSince;
+
+    private LocalDateTime lastResetAt;
+
+    @Column(nullable = false)
+    private int resetCount;
+
+    @Column(nullable = false)
+    private LocalDateTime createdAt;
+}
