@@ -1,14 +1,13 @@
 package org.finnexplorer.saasreview.audit;
 
 import jakarta.persistence.*;
+import java.util.UUID;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.envers.RevisionEntity;
 import org.hibernate.envers.RevisionNumber;
 import org.hibernate.envers.RevisionTimestamp;
-
-import java.util.UUID;
 
 @Entity
 @RevisionEntity(AuditRevisionListener.class)

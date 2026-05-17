@@ -1,24 +1,22 @@
 package org.finnexplorer.saasreview.business;
 
 import jakarta.persistence.*;
+import java.time.LocalDateTime;
+import java.util.UUID;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.time.LocalDateTime;
-import java.util.UUID;
-
 @Entity
-@Table(name = "business_attributes",
+@Table(
+        name = "business_attributes",
         uniqueConstraints = @UniqueConstraint(columnNames = {"business_type_id", "attribute_name"}))
 @Getter
 @Setter
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class BusinessAttribute {
 
-    @Id
-    @GeneratedValue
-    private UUID id;
+    @Id @GeneratedValue private UUID id;
 
     @Column(name = "attribute_name", nullable = false)
     private String attributeName;

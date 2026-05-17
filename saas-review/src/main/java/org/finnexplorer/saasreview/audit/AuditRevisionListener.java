@@ -9,7 +9,6 @@ public class AuditRevisionListener implements RevisionListener {
     public void newRevision(Object revisionEntity) {
         AuditRevision rev = (AuditRevision) revisionEntity;
 
-        SecurityContextUtil.getCurrentUserId()
-                .ifPresent(rev::setUserId);
+        SecurityContextUtil.getCurrentUserId().ifPresent(rev::setUserId);
     }
 }

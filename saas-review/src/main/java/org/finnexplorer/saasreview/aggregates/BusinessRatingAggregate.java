@@ -1,27 +1,23 @@
 package org.finnexplorer.saasreview.aggregates;
 
 import jakarta.persistence.*;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.UUID;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.math.BigDecimal;
-import java.time.LocalDateTime;
-import java.util.UUID;
-
 @Entity
-@Table(name = "business_rating_aggregates",
-        uniqueConstraints = @UniqueConstraint(columnNames = {
-                "business_id", "business_version"
-        }))
+@Table(
+        name = "business_rating_aggregates",
+        uniqueConstraints = @UniqueConstraint(columnNames = {"business_id", "business_version"}))
 @Getter
 @Setter
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class BusinessRatingAggregate {
 
-    @Id
-    @GeneratedValue
-    private UUID id;
+    @Id @GeneratedValue private UUID id;
 
     @Column(name = "business_id", nullable = false)
     private UUID businessId;
