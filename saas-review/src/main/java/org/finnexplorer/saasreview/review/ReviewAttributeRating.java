@@ -10,15 +10,13 @@ import org.finnexplorer.saasreview.business.BusinessAttribute;
 @Entity
 @Table(
         name = "review_attribute_ratings",
-        uniqueConstraints =
-                @UniqueConstraint(
-                        columnNames = {"review_id", "metric_id"})) // ← should be attribute_id
+        uniqueConstraints = @UniqueConstraint(columnNames = {"review_id", "attribute_id"}))
 @Getter
 @Setter
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class ReviewAttributeRating {
 
-    @Id @GeneratedValue private UUID id;
+    @Id @GeneratedValue @EqualsAndHashCode.Include private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "review_id", nullable = false)

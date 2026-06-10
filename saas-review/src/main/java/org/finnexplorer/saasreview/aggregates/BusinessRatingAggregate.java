@@ -17,7 +17,7 @@ import lombok.Setter;
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class BusinessRatingAggregate {
 
-    @Id @GeneratedValue private UUID id;
+    @Id @GeneratedValue @EqualsAndHashCode.Include private UUID id;
 
     @Column(name = "business_id", nullable = false)
     private UUID businessId;

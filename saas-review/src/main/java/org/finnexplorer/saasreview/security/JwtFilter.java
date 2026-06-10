@@ -1,11 +1,14 @@
 package org.finnexplorer.saasreview.security;
 
+import io.jsonwebtoken.Claims;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.Collections;
+import java.util.Optional;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -33,13 +36,16 @@ public class JwtFilter extends OncePerRequestFilter {
 
         String token = authHeader.substring(7);
 
-        if (!jwtUtil.isTokenValid(token)) {
+        Optional<Claims> claimsOpt = jwtUtil.parseValidClaims(token);
+        if (claimsOpt.isEmpty()) {
             filterChain.doFilter(request, response);
             return;
         }
 
+        Claims claims = claimsOpt.get();
         UserPrincipal principal =
-                UserPrincipal.fromToken(jwtUtil.extractUserId(token), jwtUtil.extractEmail(token));
+                UserPrincipal.fromToken(
+                        UUID.fromString(claims.getSubject()), claims.get("email", String.class));
 
         UsernamePasswordAuthenticationToken authentication =
                 new UsernamePasswordAuthenticationToken(principal, null, Collections.emptyList());

@@ -5,7 +5,7 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import java.util.Base64;
 import java.util.Date;
-import java.util.UUID;
+import java.util.Optional;
 import javax.crypto.SecretKey;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -33,19 +33,16 @@ public class JwtUtil {
                 .compact();
     }
 
-    public UUID extractUserId(String token) {
-        return UUID.fromString(parseClaims(token).getSubject());
-    }
-
-    public String extractEmail(String token) {
-        return parseClaims(token).get("email", String.class);
-    }
-
-    public boolean isTokenValid(String token) {
+    public Optional<Claims> parseValidClaims(String token) {
         try {
-            return !parseClaims(token).getExpiration().before(new Date());
+            Claims claims = parseClaims(token);
+            Date expiration = claims.getExpiration();
+            if (expiration == null || expiration.before(new Date())) {
+                return Optional.empty();
+            }
+            return Optional.of(claims);
         } catch (Exception e) {
-            return false;
+            return Optional.empty();
         }
     }
 

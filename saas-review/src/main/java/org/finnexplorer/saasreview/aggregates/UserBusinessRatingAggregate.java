@@ -18,7 +18,7 @@ import lombok.Setter;
                 @UniqueConstraint(columnNames = {"user_id", "business_id", "business_version"}))
 public class UserBusinessRatingAggregate {
 
-    @Id @GeneratedValue private UUID id;
+    @Id @GeneratedValue @EqualsAndHashCode.Include private UUID id;
 
     @Column(name = "user_id", nullable = false)
     private UUID userId;

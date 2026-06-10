@@ -20,10 +20,10 @@ import org.hibernate.envers.RelationTargetAuditMode;
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class Review {
 
-    @Id @GeneratedValue private UUID id;
+    @Id @GeneratedValue @EqualsAndHashCode.Include private UUID id;
 
     @OneToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "transaction_id")
+    @JoinColumn(name = "transaction_id", nullable = false)
     @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
     private Transaction transaction;
 

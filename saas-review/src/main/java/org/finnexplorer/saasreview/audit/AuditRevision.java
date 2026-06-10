@@ -21,6 +21,7 @@ public class AuditRevision {
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "revinfo_seq")
     @SequenceGenerator(name = "revinfo_seq", sequenceName = "revinfo_seq", allocationSize = 50)
     @RevisionNumber
+    @EqualsAndHashCode.Include
     @Column(name = "rev")
     private Integer id;
 

@@ -16,7 +16,7 @@ import org.hibernate.envers.Audited;
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class User {
 
-    @Id @GeneratedValue private UUID id;
+    @Id @GeneratedValue @EqualsAndHashCode.Include private UUID id;
 
     @Column(nullable = false, unique = true)
     private String email;

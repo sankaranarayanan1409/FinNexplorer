@@ -17,7 +17,7 @@ import lombok.Setter;
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class BusinessType {
 
-    @Id private UUID id;
+    @Id @EqualsAndHashCode.Include private UUID id;
 
     private String name;
 

@@ -17,7 +17,7 @@ import org.finnexplorer.saasreview.user.User;
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class Transaction {
 
-    @Id @GeneratedValue private UUID id;
+    @Id @GeneratedValue @EqualsAndHashCode.Include private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "business_id", nullable = false)

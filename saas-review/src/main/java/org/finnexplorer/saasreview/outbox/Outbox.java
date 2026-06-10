@@ -15,7 +15,7 @@ import org.finnexplorer.saasreview.transaction.Transaction;
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class Outbox {
 
-    @Id @GeneratedValue private UUID id;
+    @Id @GeneratedValue @EqualsAndHashCode.Include private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "transaction_id", nullable = false)

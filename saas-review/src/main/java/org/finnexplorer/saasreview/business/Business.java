@@ -18,7 +18,7 @@ import org.hibernate.envers.RelationTargetAuditMode;
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class Business {
 
-    @Id @GeneratedValue private UUID id;
+    @Id @GeneratedValue @EqualsAndHashCode.Include private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "owner_id", nullable = false)
