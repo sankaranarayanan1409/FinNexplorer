@@ -1,5 +1,6 @@
 # FinNexplorer
 
+Blog Post: https://finnexplorer.blogspot.com/?m=1
 
 Copyright (c) 2026 Sankaranarayanan B
 
