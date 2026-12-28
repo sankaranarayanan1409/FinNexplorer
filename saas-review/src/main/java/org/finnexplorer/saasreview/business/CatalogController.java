@@ -1,5 +1,6 @@
 package org.finnexplorer.saasreview.business;
 
+import java.math.BigDecimal;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -18,12 +19,20 @@ import org.springframework.web.server.ResponseStatusException;
 public class CatalogController {
 
     private final BusinessRepository businesses;
+    private final PlanRatingQueries ratings;
 
     record PlanSummary(UUID id, String name) {}
 
     record ServiceResponse(String name, List<PlanSummary> plans) {}
 
-    record PlanResponse(UUID id, String service, String name, List<String> attributes) {}
+    record PlanResponse(
+            UUID id,
+            String service,
+            String name,
+            List<String> attributes,
+            BigDecimal score,
+            int reviewCount,
+            List<PlanRatingQueries.AttributeAverage> attributeAverages) {}
 
     @GetMapping("/services")
     List<ServiceResponse> services() {
@@ -55,7 +64,23 @@ public class CatalogController {
                         .map(BusinessAttribute::getAttributeName)
                         .sorted()
                         .toList();
+        PlanRatingQueries.Rating rating = ratings.rating(id, plan.getVersion());
         return new PlanResponse(
-                plan.getId(), plan.getBrand().getName(), plan.getName(), attributes);
+                plan.getId(),
+                plan.getBrand().getName(),
+                plan.getName(),
+                attributes,
+                rating.score(),
+                rating.reviewCount(),
+                ratings.attributeAverages(id, plan.getVersion()));
+    }
+
+    @GetMapping("/plans/{id}/reviews")
+    List<PlanRatingQueries.PublicReview> reviews(@PathVariable UUID id) {
+        Business plan =
+                businesses
+                        .findById(id)
+                        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        return ratings.latestReviews(id, plan.getVersion());
     }
 }
