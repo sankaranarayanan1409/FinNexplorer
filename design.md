@@ -178,7 +178,7 @@ Tracks the full lifecycle of a payment request, from QR generation to completion
 
 Transitions are enforced server-side. Webhook calls are idempotent — reprocessing a completed transaction produces no state change.
 
-**Razorpay idempotency:** Razorpay order creation uses the transaction `id` as the idempotency key header. This ensures that client retries of the QR generation request do not create duplicate Razorpay orders.
+**Razorpay idempotency:** Razorpay order creation sends the transaction `id` as the order `receipt`, with unique receipts enabled. This ensures that client retries of the QR generation request do not create duplicate Razorpay orders.
 
 ---
 
@@ -263,7 +263,7 @@ Where `λ` controls the decay rate (e.g., λ = 0.01 gives ~half-weight after ~70
 ### Payment Flow
 1. Customer scans QR
 2. App sends transaction ID to backend; backend returns transaction details (amount, business name)
-3. Backend creates a Razorpay order using the transaction ID as idempotency key; updates transaction to `initiated`
+3. Backend creates a Razorpay order using the transaction ID as the unique receipt; updates transaction to `initiated`
 4. Customer completes payment in-app via Razorpay SDK
 5. Razorpay sends webhook to backend
 6. Backend verifies webhook signature, updates transaction to `completed`, sets `completed_at` and `review_unlock_expires_at`
@@ -309,7 +309,7 @@ Where `λ` controls the decay rate (e.g., λ = 0.01 gives ~half-weight after ~70
 - Password hashing with BCrypt
 - Phone number required at registration to raise the bar for fake account abuse
 - Transaction amount is set by the business at request time and stored server-side — the client cannot modify it
-- Razorpay order creation uses idempotency keys to prevent duplicate orders on retry
+- Razorpay order creation uses a unique receipt to prevent duplicate orders on retry
 
 ---
 

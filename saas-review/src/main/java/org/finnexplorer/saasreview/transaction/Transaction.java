@@ -9,6 +9,8 @@ import lombok.Getter;
 import lombok.Setter;
 import org.finnexplorer.saasreview.business.Business;
 import org.finnexplorer.saasreview.user.User;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 @Entity
 @Table(name = "transactions")
@@ -33,7 +35,7 @@ public class Transaction {
     @Column(nullable = false)
     private BigDecimal amount;
 
-    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(nullable = false)
     private TransactionStatus status;
 
