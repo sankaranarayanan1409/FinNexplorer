@@ -131,6 +131,12 @@
 			<version>3.27.0</version>
 		</dependency>
 
+		<!-- Verifies the Google token on job calls. -->
+		<dependency>
+			<groupId>org.springframework.security</groupId>
+			<artifactId>spring-security-oauth2-jose</artifactId>
+		</dependency>
+
 		<!-- Razorpay -->
 		<dependency>
 			<groupId>com.razorpay</groupId>
