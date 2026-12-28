@@ -50,6 +50,7 @@ class ReviewSubmitTest {
         jdbc.update(
                 "DELETE FROM user_business_rating_aggregates WHERE business_id = ?", plan.getId());
         jdbc.update("DELETE FROM business_rating_aggregates WHERE business_id = ?", plan.getId());
+        jdbc.update("DELETE FROM outbox WHERE business_id = ?", plan.getId());
         for (UUID user : createdUsers) {
             jdbc.update("DELETE FROM reviews WHERE user_id = ?", user);
             jdbc.update("DELETE FROM receipts WHERE user_id = ?", user);
@@ -131,6 +132,12 @@ class ReviewSubmitTest {
                         .getId();
 
         reviewService.edit(user.getId(), review, new ReviewEdit(4, "Better now"));
+        assertEquals(
+                2,
+                jdbc.queryForObject(
+                        "SELECT count(*) FROM outbox WHERE business_id = ?",
+                        Integer.class,
+                        plan.getId()));
         assertEquals(new BigDecimal("4.00"), planScore());
 
         jdbc.update(

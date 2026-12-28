@@ -7,6 +7,7 @@ import org.finnexplorer.saasreview.aggregates.RatingUpdater;
 import org.finnexplorer.saasreview.review.Review;
 import org.finnexplorer.saasreview.review.ReviewRepository;
 import org.finnexplorer.saasreview.review.ReviewStatus;
+import org.finnexplorer.saasreview.summary.SummaryOutbox;
 import org.finnexplorer.saasreview.user.User;
 import org.finnexplorer.saasreview.user.UserRepository;
 import org.springframework.http.HttpStatus;
@@ -21,6 +22,7 @@ class HeldReviewService {
     private final ReviewRepository reviews;
     private final UserRepository users;
     private final RatingUpdater ratings;
+    private final SummaryOutbox summaries;
 
     @Transactional(readOnly = true)
     List<HeldReviewController.HeldReview> list(UUID userId) {
@@ -49,6 +51,7 @@ class HeldReviewService {
                 review.getUser().getId(),
                 review.getBusiness().getId(),
                 review.getBusinessVersion());
+        summaries.planChanged(review.getBusiness().getId());
     }
 
     // Read from the database on each call, so removing the flag takes effect at once.
