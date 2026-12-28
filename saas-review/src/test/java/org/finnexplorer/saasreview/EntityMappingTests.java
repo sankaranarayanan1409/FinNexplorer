@@ -1,5 +1,8 @@
 package org.finnexplorer.saasreview;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+
 import jakarta.persistence.EntityManager;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -61,6 +64,19 @@ class EntityMappingTests {
         entityManager.persist(aggregate);
 
         entityManager.flush();
+    }
+
+    @Test
+    void seededPlansBelongToAServiceAndHaveNoOwner() {
+        Business plan =
+                entityManager
+                        .createQuery(
+                                "from Business where brand.name = 'Netflix' and name = 'Premium'",
+                                Business.class)
+                        .getSingleResult();
+
+        assertNull(plan.getOwner());
+        assertEquals(5, plan.getBusinessType().getAttributes().size());
     }
 
     private Transaction saveTransaction() {

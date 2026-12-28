@@ -21,8 +21,14 @@ public class Business {
     @Id @GeneratedValue @EqualsAndHashCode.Include private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "owner_id", nullable = false)
+    @JoinColumn(name = "owner_id")
     private User owner;
+
+    // Set for subscription plans. Empty for a local business.
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "service_id")
+    @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
+    private Brand brand;
 
     @Column(nullable = false)
     private String name;
