@@ -55,3 +55,15 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: docker build saas-review
+
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Secrets stay in history after they are deleted, so scan all of it.
+          fetch-depth: 0
+      - run: >-
+          docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:latest
+          git /repo --redact --verbose
