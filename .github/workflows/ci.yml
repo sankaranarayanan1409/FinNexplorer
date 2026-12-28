@@ -44,5 +44,7 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: maven
+      # Receipt screenshots are read with the tesseract program.
+      - run: sudo apt-get update && sudo apt-get install -y tesseract-ocr
       - run: mvn -B verify
         working-directory: saas-review
