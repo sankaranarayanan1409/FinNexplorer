@@ -49,6 +49,12 @@ class CatalogTest {
     }
 
     @Test
+    void pagesAreOpenToAnyone() throws Exception {
+        mockMvc.perform(get("/index.html")).andExpect(status().isOk());
+        mockMvc.perform(get("/app.js")).andExpect(status().isOk());
+    }
+
+    @Test
     void unknownPlanIsNotFound() throws Exception {
         // MockMvc does not forward to /error, so this sees the status the controller chose.
         mockMvc.perform(get("/plans/" + UUID.randomUUID())).andExpect(status().isNotFound());

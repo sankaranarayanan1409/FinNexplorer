@@ -35,6 +35,10 @@ public class SecurityConfig {
                                         .permitAll()
                                         .requestMatchers(
                                                 HttpMethod.GET,
+                                                "/",
+                                                "/index.html",
+                                                "/app.js",
+                                                "/style.css",
                                                 "/services",
                                                 "/plans/*",
                                                 "/plans/*/reviews")
