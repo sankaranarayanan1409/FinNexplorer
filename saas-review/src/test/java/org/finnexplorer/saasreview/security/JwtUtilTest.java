@@ -4,7 +4,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.security.Keys;
 import java.util.Base64;
+import java.util.Date;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
@@ -42,6 +45,19 @@ class JwtUtilTest {
     @Test
     void rejectsTextThatIsNotAToken() {
         assertTrue(jwtUtil.parseValidClaims("not-a-token").isEmpty());
+    }
+
+    @Test
+    void rejectsCompressedTokenEvenWhenCorrectlySigned() {
+        String compressed =
+                Jwts.builder()
+                        .subject(user.getId().toString())
+                        .expiration(new Date(System.currentTimeMillis() + ONE_HOUR_MS))
+                        .compressWith(Jwts.ZIP.DEF)
+                        .signWith(Keys.hmacShaKeyFor(Base64.getDecoder().decode(SECRET)))
+                        .compact();
+
+        assertTrue(jwtUtil.parseValidClaims(compressed).isEmpty());
     }
 
     private static String secretOf(char letter) {
