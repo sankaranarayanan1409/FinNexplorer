@@ -31,6 +31,10 @@ public class SecurityConfig {
                                         .permitAll()
                                         // Razorpay sends no JWT. The handler must verify the
                                         // signature before it changes anything.
+                                        .requestMatchers(HttpMethod.POST, "/jobs/*")
+                                        // Cloud Scheduler sends a Google token, which
+                                        // JobAuth checks.
+                                        .permitAll()
                                         .requestMatchers(HttpMethod.POST, "/transactions/webhook")
                                         .permitAll()
                                         .requestMatchers(
