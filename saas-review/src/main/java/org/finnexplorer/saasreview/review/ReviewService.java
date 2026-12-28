@@ -1,0 +1,78 @@
+package org.finnexplorer.saasreview.review;
+
+import java.time.LocalDateTime;
+import java.util.UUID;
+import lombok.RequiredArgsConstructor;
+import org.finnexplorer.saasreview.aggregates.RatingUpdater;
+import org.finnexplorer.saasreview.receipt.Receipt;
+import org.finnexplorer.saasreview.receipt.ReceiptRepository;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+class ReviewService {
+
+    private static final int MAX_COMMENT_LENGTH = 2000;
+
+    private final ReviewRepository reviews;
+    private final ReceiptRepository receipts;
+    private final RatingUpdater ratings;
+
+    @Value("${app.review.unlock-window-days}")
+    private int unlockWindowDays;
+
+    @Transactional
+    Review submit(UUID userId, ReviewRequest request) {
+        validate(request.rating(), request.comment());
+
+        // Someone else's receipt looks the same as a missing one.
+        Receipt receipt =
+                receipts.findById(request.receiptId())
+                        .filter(found -> found.getUser().getId().equals(userId))
+                        .orElseThrow(() -> refused(HttpStatus.NOT_FOUND, "No such receipt"));
+        if (receipt.getCreatedAt().plusDays(unlockWindowDays).isBefore(LocalDateTime.now())) {
+            throw refused(HttpStatus.UNPROCESSABLE_ENTITY, "The time to review has passed");
+        }
+        if (reviews.existsByReceiptId(receipt.getId())) {
+            throw alreadyReviewed();
+        }
+
+        Review review = new Review();
+        review.setReceipt(receipt);
+        review.setUser(receipt.getUser());
+        review.setBusiness(receipt.getPlan());
+        review.setBusinessVersion(receipt.getPlan().getVersion());
+        review.setRating((short) request.rating());
+        review.setComment(request.comment());
+        review.setCreatedAt(LocalDateTime.now());
+        try {
+            reviews.saveAndFlush(review);
+        } catch (DataIntegrityViolationException e) {
+            // The same receipt was reviewed twice at the same moment.
+            throw alreadyReviewed();
+        }
+        ratings.recalculate(userId, receipt.getPlan().getId(), review.getBusinessVersion());
+        return review;
+    }
+
+    private void validate(int rating, String comment) {
+        if (rating < 1 || rating > 5) {
+            throw refused(HttpStatus.BAD_REQUEST, "Rating must be from 1 to 5");
+        }
+        if (comment != null && comment.length() > MAX_COMMENT_LENGTH) {
+            throw refused(HttpStatus.BAD_REQUEST, "Comment is too long");
+        }
+    }
+
+    private static ReviewRefusedException alreadyReviewed() {
+        return refused(HttpStatus.CONFLICT, "This receipt already has a review");
+    }
+
+    private static ReviewRefusedException refused(HttpStatus status, String reason) {
+        return new ReviewRefusedException(status, reason);
+    }
+}
