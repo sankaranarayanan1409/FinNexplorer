@@ -13,6 +13,7 @@ import org.finnexplorer.saasreview.business.BusinessAttribute;
 import org.finnexplorer.saasreview.fraud.FraudRules;
 import org.finnexplorer.saasreview.receipt.Receipt;
 import org.finnexplorer.saasreview.receipt.ReceiptRepository;
+import org.finnexplorer.saasreview.summary.SummaryOutbox;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -30,6 +31,7 @@ class ReviewService {
     private final ReviewAttributeRatingRepository attributeRatings;
     private final RatingUpdater ratings;
     private final FraudRules fraudRules;
+    private final SummaryOutbox summaries;
 
     @Value("${app.review.unlock-window-days}")
     private int unlockWindowDays;
@@ -69,6 +71,7 @@ class ReviewService {
         }
         saveAttributeRatings(review, request.attributes());
         applyFraudRules(review);
+        summaries.planChanged(review.getBusiness().getId());
         return review;
     }
 
@@ -89,6 +92,7 @@ class ReviewService {
         review.setComment(edit.comment());
         review.setUpdatedAt(LocalDateTime.now());
         applyFraudRules(review);
+        summaries.planChanged(review.getBusiness().getId());
     }
 
     // Also recalculates the ratings, for the author and for anyone whose review was just held.
