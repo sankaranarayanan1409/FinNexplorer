@@ -30,6 +30,9 @@ class ReviewService {
     @Value("${app.review.unlock-window-days}")
     private int unlockWindowDays;
 
+    @Value("${app.review.edit-window-hours}")
+    private int editWindowHours;
+
     @Transactional
     Review submit(UUID userId, ReviewRequest request) {
         validate(request.rating(), request.comment());
@@ -63,6 +66,25 @@ class ReviewService {
         saveAttributeRatings(review, request.attributes());
         ratings.recalculate(userId, receipt.getPlan().getId(), review.getBusinessVersion());
         return review;
+    }
+
+    @Transactional
+    void edit(UUID userId, UUID reviewId, ReviewEdit edit) {
+        validate(edit.rating(), edit.comment());
+
+        Review review =
+                reviews.findById(reviewId)
+                        .filter(found -> found.getUser().getId().equals(userId))
+                        .orElseThrow(() -> refused(HttpStatus.NOT_FOUND, "No such review"));
+        if (review.getCreatedAt().plusHours(editWindowHours).isBefore(LocalDateTime.now())) {
+            throw refused(HttpStatus.UNPROCESSABLE_ENTITY, "The time to edit has passed");
+        }
+
+        // createdAt stays, so an edit does not make the review count as newer.
+        review.setRating((short) edit.rating());
+        review.setComment(edit.comment());
+        review.setUpdatedAt(LocalDateTime.now());
+        ratings.recalculate(userId, review.getBusiness().getId(), review.getBusinessVersion());
     }
 
     private void saveAttributeRatings(Review review, Map<String, Integer> given) {
