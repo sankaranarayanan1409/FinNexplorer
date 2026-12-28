@@ -29,4 +29,7 @@ public class User {
 
     @Column(name = "created_at")
     private LocalDateTime createdAt;
+
+    @Column(name = "is_admin", nullable = false)
+    private boolean admin;
 }
