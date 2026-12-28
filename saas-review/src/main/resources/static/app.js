@@ -49,8 +49,25 @@ async function showPlan(id) {
   for (const average of plan.attributeAverages) {
     view.append(element('p', average.name.replaceAll('_', ' ') + ': ' + average.average));
   }
+  if (plan.whatCustomersSay.length > 0) {
+    view.append(element('h3', 'What customers say'));
+  }
+  for (const theme of plan.whatCustomersSay) {
+    const line = element('p', (theme.praise ? '+ ' : '- ') + theme.sentence
+        + ' (' + theme.count + ' reviews) ');
+    theme.reviewIds.forEach((reviewId, index) => {
+      const link = element('a', '[' + (index + 1) + '] ', { href: location.hash });
+      link.addEventListener('click', (event) => {
+        event.preventDefault();
+        // Only the latest reviews are on the page, so an older one may be missing.
+        document.getElementById(reviewId)?.scrollIntoView();
+      });
+      line.append(link);
+    });
+    view.append(line);
+  }
   for (const review of reviews) {
-    const article = element('article');
+    const article = element('article', null, { id: review.id });
     article.append(
       element('strong', review.rating + ' / 5'),
       element('p', review.comment),
