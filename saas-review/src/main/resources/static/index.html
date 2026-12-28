@@ -9,6 +9,27 @@
 <body>
   <h1><a href="#">Subscription reviews</a></h1>
   <p>Every review is backed by an uploaded receipt. A receipt can be edited, so this is not proof.</p>
+  <form id="account">
+    <input name="email" type="email" placeholder="Email" required>
+    <input name="password" type="password" placeholder="Password" required>
+    <input name="phone" type="tel" placeholder="Phone (to register)">
+    <button name="login">Log in</button>
+    <button name="register">Register</button>
+  </form>
+  <form id="upload">
+    <label>Upload a receipt (PDF, PNG or JPEG)
+      <input name="file" type="file" accept=".pdf,.png,.jpg,.jpeg" required>
+    </label>
+    <button>Upload</button>
+  </form>
+  <form id="review" hidden>
+    <label>Rating
+      <select name="rating"><option>5</option><option>4</option><option>3</option>
+        <option>2</option><option>1</option></select>
+    </label>
+    <textarea name="comment" maxlength="2000" placeholder="What is it like?"></textarea>
+    <button>Post review</button>
+  </form>
   <p id="message" role="status"></p>
   <main id="view"></main>
   <script src="/app.js"></script>
