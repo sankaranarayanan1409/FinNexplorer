@@ -37,6 +37,18 @@ class CatalogTest {
     }
 
     @Test
+    void planWithoutReviewsHasNoScore() throws Exception {
+        UUID id = businesses.findByBrandNameAndName("Netflix", "Mobile").orElseThrow().getId();
+
+        mockMvc.perform(get("/plans/" + id))
+                .andExpect(jsonPath("$.reviewCount").value(0))
+                .andExpect(jsonPath("$.score").isEmpty());
+        mockMvc.perform(get("/plans/" + id + "/reviews"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
     void unknownPlanIsNotFound() throws Exception {
         // MockMvc does not forward to /error, so this sees the status the controller chose.
         mockMvc.perform(get("/plans/" + UUID.randomUUID())).andExpect(status().isNotFound());

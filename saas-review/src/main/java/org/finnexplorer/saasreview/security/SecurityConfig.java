@@ -33,7 +33,11 @@ public class SecurityConfig {
                                         // signature before it changes anything.
                                         .requestMatchers(HttpMethod.POST, "/transactions/webhook")
                                         .permitAll()
-                                        .requestMatchers(HttpMethod.GET, "/services", "/plans/*")
+                                        .requestMatchers(
+                                                HttpMethod.GET,
+                                                "/services",
+                                                "/plans/*",
+                                                "/plans/*/reviews")
                                         .permitAll()
                                         .anyRequest()
                                         .authenticated())
