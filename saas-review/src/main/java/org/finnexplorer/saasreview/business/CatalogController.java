@@ -7,6 +7,8 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
+import org.finnexplorer.saasreview.summary.SummaryReader;
+import org.finnexplorer.saasreview.summary.Theme;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -20,6 +22,7 @@ public class CatalogController {
 
     private final BusinessRepository businesses;
     private final PlanRatingQueries ratings;
+    private final SummaryReader summaries;
 
     record PlanSummary(UUID id, String name) {}
 
@@ -32,7 +35,8 @@ public class CatalogController {
             List<String> attributes,
             BigDecimal score,
             int reviewCount,
-            List<PlanRatingQueries.AttributeAverage> attributeAverages) {}
+            List<PlanRatingQueries.AttributeAverage> attributeAverages,
+            List<Theme> whatCustomersSay) {}
 
     @GetMapping("/services")
     List<ServiceResponse> services() {
@@ -72,7 +76,8 @@ public class CatalogController {
                 attributes,
                 rating.score(),
                 rating.reviewCount(),
-                ratings.attributeAverages(id, plan.getVersion()));
+                ratings.attributeAverages(id, plan.getVersion()),
+                summaries.themes(id, plan.getVersion()));
     }
 
     @GetMapping("/plans/{id}/reviews")

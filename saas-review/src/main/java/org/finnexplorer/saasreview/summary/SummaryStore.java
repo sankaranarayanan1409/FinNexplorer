@@ -84,6 +84,15 @@ class SummaryStore {
                 MAX_REVIEWS);
     }
 
+    List<String> publishedIds(UUID planId, int version) {
+        return jdbc.queryForList(
+                "SELECT id::text FROM reviews WHERE business_id = ? AND business_version = ?"
+                        + " AND status = 'PUBLISHED'",
+                String.class,
+                planId,
+                version);
+    }
+
     void save(UUID planId, int version, List<Theme> themes, int reviewCount, String model) {
         jdbc.update(
                 "INSERT INTO plan_summaries"
