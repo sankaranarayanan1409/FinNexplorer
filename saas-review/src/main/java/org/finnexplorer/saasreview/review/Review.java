@@ -7,6 +7,7 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 import org.finnexplorer.saasreview.business.Business;
+import org.finnexplorer.saasreview.receipt.Receipt;
 import org.finnexplorer.saasreview.transaction.Transaction;
 import org.finnexplorer.saasreview.user.User;
 import org.hibernate.envers.Audited;
@@ -23,9 +24,15 @@ public class Review {
     @Id @GeneratedValue @EqualsAndHashCode.Include private UUID id;
 
     @OneToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "transaction_id", nullable = false)
+    @JoinColumn(name = "transaction_id")
     @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
     private Transaction transaction;
+
+    // A review has a transaction (local business) or a receipt (subscription plan).
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "receipt_id", unique = true)
+    @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
+    private Receipt receipt;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
