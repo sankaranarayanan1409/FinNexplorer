@@ -47,6 +47,15 @@ public class JwtUtil {
     }
 
     private Claims parseClaims(String token) {
-        return Jwts.parser().verifyWith(key).build().parseSignedClaims(token).getPayload();
+        // Our tokens are never compressed. Refusing compressed ones avoids the unbounded
+        // decompression bug (CVE-2026-142242), which has no fixed jjwt release yet.
+        return Jwts.parser()
+                .zip()
+                .clear()
+                .and()
+                .verifyWith(key)
+                .build()
+                .parseSignedClaims(token)
+                .getPayload();
     }
 }
