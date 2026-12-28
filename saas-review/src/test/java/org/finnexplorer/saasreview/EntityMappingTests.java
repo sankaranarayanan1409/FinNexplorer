@@ -40,6 +40,14 @@ class EntityMappingTests {
     }
 
     @Test
+    void queriesCanNameAStatusDirectly() {
+        saveTransaction();
+
+        entityManager.createQuery("from Transaction where status = REQUESTED").getResultList();
+        entityManager.createQuery("from Outbox where status = PENDING").getResultList();
+    }
+
+    @Test
     void savesRatingWeightsFiveYearsFromTheStartDate() {
         BigDecimal weight = BigDecimal.valueOf(Math.exp(0.01 * 5 * 365));
 

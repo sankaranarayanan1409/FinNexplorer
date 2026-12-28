@@ -30,7 +30,6 @@ public class Outbox {
     @Column(columnDefinition = "jsonb")
     private String payload;
 
-    @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     @Column(nullable = false)
     private OutboxStatus status;
