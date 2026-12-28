@@ -48,6 +48,7 @@ class PlanRatingQueries {
                         + "  JOIN reviews r ON r.id = x.review_id"
                         + "  JOIN business_attributes a ON a.id = x.attribute_id"
                         + "  WHERE r.business_id = ? AND r.business_version = ?"
+                        + "  AND r.status = 'PUBLISHED'"
                         + "  GROUP BY a.attribute_name, r.user_id"
                         + ") per_customer GROUP BY name ORDER BY name",
                 (row, number) -> new AttributeAverage(row.getString(1), row.getBigDecimal(2)),
@@ -59,6 +60,7 @@ class PlanRatingQueries {
         return jdbc.query(
                 "SELECT id, rating, comment, created_at FROM reviews"
                         + " WHERE business_id = ? AND business_version = ?"
+                        + " AND status = 'PUBLISHED'"
                         + " ORDER BY created_at DESC LIMIT 50",
                 (row, number) ->
                         new PublicReview(

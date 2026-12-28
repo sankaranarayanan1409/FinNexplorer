@@ -140,6 +140,21 @@ class ReviewSubmitTest {
                 () -> reviewService.edit(user.getId(), review, new ReviewEdit(1, null)));
     }
 
+    @Test
+    void heldReviewDoesNotCount() {
+        User a = createUser();
+        User b = createUser();
+        review(a, 5);
+        review(b, 1);
+
+        jdbc.update("UPDATE reviews SET status = 'HELD' WHERE user_id = ?", b.getId());
+        review(a, 5);
+        // b's row is recalculated the next time b's reviews change.
+        review(b, 3);
+
+        assertEquals(new BigDecimal("4.00"), planScore());
+    }
+
     private void review(User user, int rating) {
         reviewService.submit(
                 user.getId(), new ReviewRequest(createReceipt(user), rating, null, null));

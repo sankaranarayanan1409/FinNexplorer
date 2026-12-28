@@ -10,8 +10,10 @@ import org.finnexplorer.saasreview.business.Business;
 import org.finnexplorer.saasreview.receipt.Receipt;
 import org.finnexplorer.saasreview.transaction.Transaction;
 import org.finnexplorer.saasreview.user.User;
+import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.envers.Audited;
 import org.hibernate.envers.RelationTargetAuditMode;
+import org.hibernate.type.SqlTypes;
 
 @Entity
 @Audited
@@ -49,6 +51,13 @@ public class Review {
     private short rating;
 
     private String comment;
+
+    @JdbcTypeCode(SqlTypes.NAMED_ENUM)
+    @Column(nullable = false)
+    private ReviewStatus status = ReviewStatus.PUBLISHED;
+
+    // Stays after an admin clears the review, so no rule holds it a second time.
+    private String heldReason;
 
     @Column(nullable = false)
     private LocalDateTime createdAt;
