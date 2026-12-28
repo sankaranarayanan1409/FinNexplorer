@@ -1,6 +1,8 @@
 package org.finnexplorer.saasreview.review;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
@@ -8,6 +10,7 @@ import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.finnexplorer.saasreview.aggregates.RatingUpdater;
 import org.finnexplorer.saasreview.business.BusinessAttribute;
+import org.finnexplorer.saasreview.fraud.FraudRules;
 import org.finnexplorer.saasreview.receipt.Receipt;
 import org.finnexplorer.saasreview.receipt.ReceiptRepository;
 import org.springframework.beans.factory.annotation.Value;
@@ -26,6 +29,7 @@ class ReviewService {
     private final ReceiptRepository receipts;
     private final ReviewAttributeRatingRepository attributeRatings;
     private final RatingUpdater ratings;
+    private final FraudRules fraudRules;
 
     @Value("${app.review.unlock-window-days}")
     private int unlockWindowDays;
@@ -64,7 +68,7 @@ class ReviewService {
             throw alreadyReviewed();
         }
         saveAttributeRatings(review, request.attributes());
-        ratings.recalculate(userId, receipt.getPlan().getId(), review.getBusinessVersion());
+        applyFraudRules(review);
         return review;
     }
 
@@ -84,7 +88,34 @@ class ReviewService {
         review.setRating((short) edit.rating());
         review.setComment(edit.comment());
         review.setUpdatedAt(LocalDateTime.now());
-        ratings.recalculate(userId, review.getBusiness().getId(), review.getBusinessVersion());
+        applyFraudRules(review);
+    }
+
+    // Also recalculates the ratings, for the author and for anyone whose review was just held.
+    private void applyFraudRules(Review review) {
+        UUID planId = review.getBusiness().getId();
+        // Copied comments can be on other plans than this one.
+        Map<UUID, List<Review>> heldByPlan =
+                fraudRules.check(review).stream()
+                        .collect(Collectors.groupingBy(held -> held.getBusiness().getId()));
+        heldByPlan.putIfAbsent(planId, List.of());
+
+        // Plans in a fixed order, so that two transactions cannot wait on each other.
+        heldByPlan.keySet().stream()
+                .sorted()
+                .forEach(
+                        id -> {
+                            List<UUID> customers = new ArrayList<>();
+                            heldByPlan.get(id).forEach(h -> customers.add(h.getUser().getId()));
+                            if (id.equals(planId)) {
+                                customers.add(review.getUser().getId());
+                            }
+                            int version =
+                                    id.equals(planId)
+                                            ? review.getBusinessVersion()
+                                            : heldByPlan.get(id).get(0).getBusinessVersion();
+                            ratings.recalculate(customers, id, version);
+                        });
     }
 
     private void saveAttributeRatings(Review review, Map<String, Integer> given) {

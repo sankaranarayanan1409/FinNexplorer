@@ -155,6 +155,37 @@ class ReviewSubmitTest {
         assertEquals(new BigDecimal("4.00"), planScore());
     }
 
+    @Test
+    void burstFromNewAccountsIsHeld() {
+        for (int i = 0; i < 5; i++) {
+            User user = createUser();
+            jdbc.update("UPDATE users SET created_at = now() WHERE id = ?", user.getId());
+            review(users.findById(user.getId()).orElseThrow(), 5);
+        }
+
+        assertEquals(5, heldReviews());
+        assertEquals(null, planScore());
+    }
+
+    @Test
+    void sameCommentFromTwoAccountsHoldsBoth() {
+        String comment = "Exactly the same long comment";
+        for (int i = 0; i < 2; i++) {
+            User user = createUser();
+            reviewService.submit(
+                    user.getId(), new ReviewRequest(createReceipt(user), 5, comment, null));
+        }
+
+        assertEquals(2, heldReviews());
+    }
+
+    private int heldReviews() {
+        return jdbc.queryForObject(
+                "SELECT count(*) FROM reviews WHERE business_id = ? AND status = 'HELD'",
+                Integer.class,
+                plan.getId());
+    }
+
     private void review(User user, int rating) {
         reviewService.submit(
                 user.getId(), new ReviewRequest(createReceipt(user), rating, null, null));
@@ -174,7 +205,7 @@ class ReviewSubmitTest {
         user.setEmail(unique + "@example.com");
         user.setPhone(unique.substring(0, 18));
         user.setPasswordHash("not-used");
-        user.setCreatedAt(LocalDateTime.now());
+        user.setCreatedAt(LocalDateTime.now().minusDays(30));
         user = users.save(user);
         createdUsers.add(user.getId());
         return user;

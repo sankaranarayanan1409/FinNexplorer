@@ -2,6 +2,7 @@ package org.finnexplorer.saasreview.aggregates;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -31,8 +32,15 @@ public class RatingUpdater {
 
     @Transactional(propagation = Propagation.MANDATORY)
     public void recalculate(UUID userId, UUID planId, int version) {
-        lockCustomerRow(userId, planId, version);
-        updateCustomerRow(userId, planId, version);
+        recalculate(List.of(userId), planId, version);
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void recalculate(Collection<UUID> userIds, UUID planId, int version) {
+        // Sorted, so that two transactions lock customer rows in the same order.
+        List<UUID> customers = userIds.stream().distinct().sorted().toList();
+        customers.forEach(userId -> lockCustomerRow(userId, planId, version));
+        customers.forEach(userId -> updateCustomerRow(userId, planId, version));
         lockPlanRow(planId, version);
         updatePlanRow(planId, version);
     }
