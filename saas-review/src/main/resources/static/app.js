@@ -71,5 +71,68 @@ async function route() {
   }
 }
 
+const account = document.getElementById('account');
+const upload = document.getElementById('upload');
+const review = document.getElementById('review');
+let receiptId = null;
+
+function showForms() {
+  const signedIn = sessionStorage.getItem('token') !== null;
+  account.hidden = signedIn;
+  upload.hidden = !signedIn;
+}
+
+function json(body) {
+  return {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  };
+}
+
+// Runs a form's action and shows any refusal.
+function onSubmit(form, action) {
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    message.textContent = '';
+    try {
+      await action(new FormData(form), event.submitter);
+    } catch (error) {
+      message.textContent = error.message;
+    }
+  });
+}
+
+onSubmit(account, async (data, button) => {
+  const body = { email: data.get('email'), password: data.get('password') };
+  if (button.name === 'register') body.phone = data.get('phone');
+  const result = await api('/auth/' + button.name, json(body));
+  sessionStorage.setItem('token', result.token);
+  account.reset();
+  showForms();
+});
+
+onSubmit(upload, async (data) => {
+  const receipt = await api('/receipts', { method: 'POST', body: data });
+  receiptId = receipt.id;
+  upload.reset();
+  review.hidden = false;
+  location.hash = 'plan/' + receipt.planId;
+  message.textContent = 'Receipt accepted. You can review this plan now.';
+});
+
+onSubmit(review, async (data) => {
+  await api('/reviews', json({
+    receiptId,
+    rating: Number(data.get('rating')),
+    comment: data.get('comment') || null,
+  }));
+  review.hidden = true;
+  review.reset();
+  await route();
+  message.textContent = 'Review posted.';
+});
+
+showForms();
 window.addEventListener('hashchange', route);
 route();
