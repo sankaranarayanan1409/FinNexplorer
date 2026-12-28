@@ -26,7 +26,8 @@ public class SecurityConfig {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(
                         auth ->
-                                auth.requestMatchers("/health", "/auth/**")
+                                // "/error" must be open, or every 400 or 401 turns into a 403.
+                                auth.requestMatchers("/health", "/auth/**", "/error")
                                         .permitAll()
                                         // Razorpay sends no JWT. The handler must verify the
                                         // signature before it changes anything.
