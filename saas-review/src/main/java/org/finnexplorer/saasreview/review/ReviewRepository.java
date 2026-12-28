@@ -16,6 +16,8 @@ public interface ReviewRepository extends JpaRepository<Review, UUID> {
 
     boolean existsByReceiptId(UUID receiptId);
 
+    List<Review> findByStatusOrderByCreatedAt(ReviewStatus status);
+
     /** Recent reviews of a plan, by new accounts, that were their author's first for it. */
     @Query(
             "select r from Review r where r.business.id = :planId and r.createdAt > :since"
