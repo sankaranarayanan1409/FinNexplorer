@@ -122,6 +122,24 @@ class ReviewSubmitTest {
                 ReviewRefusedException.class, () -> reviewService.submit(user.getId(), request));
     }
 
+    @Test
+    void editChangesTheScoreUntilTheWindowCloses() {
+        User user = createUser();
+        UUID review =
+                reviewService
+                        .submit(user.getId(), new ReviewRequest(createReceipt(user), 2, null, null))
+                        .getId();
+
+        reviewService.edit(user.getId(), review, new ReviewEdit(4, "Better now"));
+        assertEquals(new BigDecimal("4.00"), planScore());
+
+        jdbc.update(
+                "UPDATE reviews SET created_at = now() - interval '2 days' WHERE id = ?", review);
+        assertThrows(
+                ReviewRefusedException.class,
+                () -> reviewService.edit(user.getId(), review, new ReviewEdit(1, null)));
+    }
+
     private void review(User user, int rating) {
         reviewService.submit(
                 user.getId(), new ReviewRequest(createReceipt(user), rating, null, null));
