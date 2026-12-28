@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  # "test" is the check name that branch protection requires. Renaming it blocks every merge.
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: saas_review
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d saas_review"
+          --health-interval 5s
+          --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+
+    # Throwaway values so the app can start. They are not real secrets.
+    env:
+      JWT_SECRET: Y2ktb25seS1qd3Qtc2VjcmV0LW5vdC11c2VkLWFueXdoZXJlLWVsc2U=
+      RAZORPAY_KEY_ID: ci-key-id
+      RAZORPAY_KEY_SECRET: ci-key-secret
+      RAZORPAY_WEBHOOK_SECRET: ci-webhook-secret
+
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - run: mvn -B verify
+        working-directory: saas-review
