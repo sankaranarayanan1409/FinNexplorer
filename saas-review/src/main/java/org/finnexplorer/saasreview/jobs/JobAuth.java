@@ -1,5 +1,6 @@
 package org.finnexplorer.saasreview.jobs;
 
+import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
 import org.springframework.security.oauth2.core.OAuth2TokenValidator;
@@ -31,9 +32,8 @@ class JobAuth {
     static OAuth2TokenValidator<Jwt> validator(String audience, String caller) {
         return new DelegatingOAuth2TokenValidator<>(
                 JwtValidators.createDefaultWithIssuer("https://accounts.google.com"),
-                new JwtClaimValidator<Object>(
-                        "aud",
-                        value -> value != null && value.toString().equals("[" + audience + "]")),
+                new JwtClaimValidator<List<String>>(
+                        "aud", list -> list != null && list.contains(audience)),
                 new JwtClaimValidator<String>("email", caller::equals),
                 new JwtClaimValidator<Boolean>("email_verified", Boolean.TRUE::equals));
     }
