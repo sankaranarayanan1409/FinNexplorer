@@ -236,12 +236,17 @@ The outbox processor runs every **30 seconds**. On each run it picks up `pending
 
 Ratings are **recency-weighted** — recent reviews carry more weight than older ones. No weighting by transaction amount (a frequent visitor who spends less should not be outweighed by a single large purchase).
 
-A user who reviews the same business multiple times contributes one review per transaction, but their cumulative weight is capped to prevent dominance by a single power user.
+**One voice per customer:** each transaction still gets its own review, but a customer's reviews of a business are averaged into one score before they count towards the business rating. Visiting more often adds no extra weight.
 
 ```
 weight(review) = e^(λ * day_of_review)
 day_of_review = Number days since a fixed start date, which is moved every year after an initial period of 5 years
-business_rating = Σ(weight(r) * r.rating) / Σ(weight(r))
+
+# r = one customer's reviews of the business (current version)
+customer_score(c) = Σ(weight(r) * r.rating) / Σ(weight(r))
+
+# c = each customer who reviewed the business
+business_rating = Σ(weight(latest review of c) * customer_score(c)) / Σ(weight(latest review of c))
 ```
 
 Where `λ` controls the decay rate (e.g., λ = 0.01 gives ~half-weight after ~70 days). This is tunable.
@@ -500,7 +505,7 @@ Optimised for desktop. Broader information density, data tables, charts.
 |---|---|
 | Review authenticity | Tied to completed digital payment |
 | QR security | Encodes only transaction ID; backend is source of truth |
-| Rating fairness | Recency-weighted; no amount weighting; per-transaction not per-user |
+| Rating fairness | Recency-weighted; no amount weighting; one voice per customer, one review per transaction |
 | Abuse resistance | Phone verification + digital-only payments |
 | State management | Explicit transaction lifecycle with idempotent webhook handling |
 | Review window | 30 days after payment completion |
