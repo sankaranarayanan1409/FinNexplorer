@@ -1,0 +1,111 @@
+openapi: 3.1.0
+info:
+  title: saas-review API
+  version: "1"
+  description: Reviews of subscription plans, each backed by an uploaded receipt.
+components:
+  securitySchemes:
+    user: {type: http, scheme: bearer, bearerFormat: JWT}
+    scheduler: {type: http, scheme: bearer, description: Google OIDC token of the scheduler}
+  schemas:
+    Credentials:
+      type: object
+      required: [email, password]
+      properties:
+        email: {type: string}
+        password: {type: string, minLength: 8}
+        phone: {type: string, description: Required to register}
+    Token:
+      type: object
+      properties: {token: {type: string}}
+    Review:
+      type: object
+      required: [receiptId, rating]
+      properties:
+        receiptId: {type: string, format: uuid}
+        rating: {type: integer, minimum: 1, maximum: 5}
+        comment: {type: string, maxLength: 2000}
+        attributes:
+          type: object
+          additionalProperties: {type: integer, minimum: 1, maximum: 5}
+paths:
+  /health:
+    get: {summary: Health check, responses: {"200": {description: Up}}}
+  /auth/register:
+    post:
+      summary: Register
+      requestBody: {content: {application/json: {schema: {$ref: "#/components/schemas/Credentials"}}}}
+      responses:
+        "201": {description: Registered, content: {application/json: {schema: {$ref: "#/components/schemas/Token"}}}}
+        "400": {description: Invalid input}
+        "409": {description: Email or phone already used}
+        "429": {description: Too many requests}
+  /auth/login:
+    post:
+      summary: Log in
+      requestBody: {content: {application/json: {schema: {$ref: "#/components/schemas/Credentials"}}}}
+      responses:
+        "200": {description: Logged in, content: {application/json: {schema: {$ref: "#/components/schemas/Token"}}}}
+        "401": {description: Wrong email or password}
+        "429": {description: Too many requests}
+  /services:
+    get: {summary: Services with their plans, responses: {"200": {description: List}}}
+  /plans/{id}:
+    parameters: [{name: id, in: path, required: true, schema: {type: string, format: uuid}}]
+    get:
+      summary: Score, attribute averages and summary of a plan
+      responses: {"200": {description: Plan}, "404": {description: No such plan}}
+  /plans/{id}/reviews:
+    parameters: [{name: id, in: path, required: true, schema: {type: string, format: uuid}}]
+    get:
+      summary: Latest 50 published reviews
+      responses: {"200": {description: List}, "404": {description: No such plan}}
+  /receipts:
+    post:
+      summary: Upload a receipt (PDF, PNG or JPEG, up to 5 MB)
+      security: [{user: []}]
+      requestBody:
+        content:
+          multipart/form-data:
+            schema: {type: object, properties: {file: {type: string, format: binary}}}
+      responses:
+        "201": {description: Accepted}
+        "409": {description: Already used}
+        "413": {description: Too large}
+        "422": {description: Refused, with the reason in detail}
+        "429": {description: Too many requests}
+  /reviews:
+    post:
+      summary: Review against an accepted receipt
+      security: [{user: []}]
+      requestBody: {content: {application/json: {schema: {$ref: "#/components/schemas/Review"}}}}
+      responses:
+        "201": {description: Posted, possibly held for an admin}
+        "400": {description: Invalid input}
+        "404": {description: No such receipt}
+        "409": {description: Receipt already reviewed}
+        "422": {description: Time to review has passed}
+  /reviews/{id}:
+    parameters: [{name: id, in: path, required: true, schema: {type: string, format: uuid}}]
+    patch:
+      summary: Edit rating and comment within 24 hours
+      security: [{user: []}]
+      responses:
+        "204": {description: Saved}
+        "404": {description: No such review}
+        "422": {description: Time to edit has passed}
+  /admin/held-reviews:
+    get:
+      summary: Reviews waiting for a decision
+      security: [{user: []}]
+      responses: {"200": {description: List}, "403": {description: Not an admin}}
+  /admin/held-reviews/{id}:
+    parameters: [{name: id, in: path, required: true, schema: {type: string, format: uuid}}]
+    post:
+      summary: 'Publish or reject, with {"publish": true|false}'
+      security: [{user: []}]
+      responses: {"204": {description: Done}, "403": {description: Not an admin}, "404": {description: Not held}}
+  /jobs/outbox:
+    post: {summary: Rewrite summaries with 5 or more changes, security: [{scheduler: []}], responses: {"204": {description: Done}, "403": {description: Refused}}}
+  /jobs/daily-summaries:
+    post: {summary: Rewrite summaries with any change, security: [{scheduler: []}], responses: {"204": {description: Done}, "403": {description: Refused}}}
