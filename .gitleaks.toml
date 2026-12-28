@@ -1,0 +1,8 @@
+[extend]
+useDefault = true
+
+# The throwaway JWT key in ci.yml. It decodes to "ci-only-jwt-secret-not-used-anywhere-else".
+[[allowlists]]
+description = "CI-only dummy JWT key"
+regexTarget = "secret"
+regexes = ['''^Y2ktb25seS1qd3Qtc2VjcmV0LW5vdC11c2VkLWFueXdoZXJlLWVsc2U=$''']
