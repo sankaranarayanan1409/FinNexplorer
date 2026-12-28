@@ -134,7 +134,9 @@ onSubmit(upload, async (data) => {
   receiptId = receipt.id;
   upload.reset();
   review.hidden = false;
-  location.hash = 'plan/' + receipt.planId;
+  // replaceState does not fire hashchange, which would clear the message below.
+  history.replaceState(null, '', '#plan/' + receipt.planId);
+  await route();
   message.textContent = 'Receipt accepted. You can review this plan now.';
 });
 
