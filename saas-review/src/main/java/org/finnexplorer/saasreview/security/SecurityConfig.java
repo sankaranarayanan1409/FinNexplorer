@@ -32,6 +32,8 @@ public class SecurityConfig {
                                         // signature before it changes anything.
                                         .requestMatchers(HttpMethod.POST, "/transactions/webhook")
                                         .permitAll()
+                                        .requestMatchers(HttpMethod.GET, "/services", "/plans/*")
+                                        .permitAll()
                                         .anyRequest()
                                         .authenticated())
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
