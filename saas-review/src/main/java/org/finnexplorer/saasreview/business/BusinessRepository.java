@@ -15,4 +15,6 @@ public interface BusinessRepository extends JpaRepository<Business, UUID> {
             "select b from Business b join fetch b.brand join fetch b.businessType t"
                     + " left join fetch t.attributes where b.id = :id")
     Optional<Business> findPlan(UUID id);
+
+    Optional<Business> findByBrandNameAndName(String brandName, String name);
 }
