@@ -1,9 +1,13 @@
 package org.finnexplorer.saasreview.review;
 
 import java.time.LocalDateTime;
+import java.util.Map;
 import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.finnexplorer.saasreview.aggregates.RatingUpdater;
+import org.finnexplorer.saasreview.business.BusinessAttribute;
 import org.finnexplorer.saasreview.receipt.Receipt;
 import org.finnexplorer.saasreview.receipt.ReceiptRepository;
 import org.springframework.beans.factory.annotation.Value;
@@ -20,6 +24,7 @@ class ReviewService {
 
     private final ReviewRepository reviews;
     private final ReceiptRepository receipts;
+    private final ReviewAttributeRatingRepository attributeRatings;
     private final RatingUpdater ratings;
 
     @Value("${app.review.unlock-window-days}")
@@ -55,8 +60,35 @@ class ReviewService {
             // The same receipt was reviewed twice at the same moment.
             throw alreadyReviewed();
         }
+        saveAttributeRatings(review, request.attributes());
         ratings.recalculate(userId, receipt.getPlan().getId(), review.getBusinessVersion());
         return review;
+    }
+
+    private void saveAttributeRatings(Review review, Map<String, Integer> given) {
+        if (given == null) {
+            return;
+        }
+        Map<String, BusinessAttribute> allowed =
+                review.getBusiness().getBusinessType().getAttributes().stream()
+                        .collect(
+                                Collectors.toMap(
+                                        BusinessAttribute::getAttributeName, Function.identity()));
+        given.forEach(
+                (name, value) -> {
+                    BusinessAttribute attribute = allowed.get(name);
+                    if (attribute == null) {
+                        throw refused(HttpStatus.BAD_REQUEST, "Unknown attribute: " + name);
+                    }
+                    if (value == null || value < 1 || value > 5) {
+                        throw refused(HttpStatus.BAD_REQUEST, "Rating must be from 1 to 5");
+                    }
+                    ReviewAttributeRating rating = new ReviewAttributeRating();
+                    rating.setReview(review);
+                    rating.setAttribute(attribute);
+                    rating.setRating(value.shortValue());
+                    attributeRatings.save(rating);
+                });
     }
 
     private void validate(int rating, String comment) {

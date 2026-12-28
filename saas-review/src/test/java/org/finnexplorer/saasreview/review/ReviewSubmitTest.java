@@ -8,6 +8,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -75,7 +76,7 @@ class ReviewSubmitTest {
         for (int i = 0; i < 20; i++) {
             User user = createUser();
             authors.add(user.getId());
-            requests.add(new ReviewRequest(createReceipt(user), i < 10 ? 5 : 1, null));
+            requests.add(new ReviewRequest(createReceipt(user), i < 10 ? 5 : 1, null, null));
         }
 
         ExecutorService pool = Executors.newFixedThreadPool(8);
@@ -102,7 +103,7 @@ class ReviewSubmitTest {
     @Test
     void receiptUnlocksOnlyOneReviewAndOnlyForItsOwner() {
         User owner = createUser();
-        ReviewRequest request = new ReviewRequest(createReceipt(owner), 4, "Good");
+        ReviewRequest request = new ReviewRequest(createReceipt(owner), 4, "Good", null);
 
         UUID stranger = createUser().getId();
         assertThrows(ReviewRefusedException.class, () -> reviewService.submit(stranger, request));
@@ -111,8 +112,19 @@ class ReviewSubmitTest {
                 ReviewRefusedException.class, () -> reviewService.submit(owner.getId(), request));
     }
 
+    @Test
+    void attributeFromAnotherCategoryIsRefused() {
+        User user = createUser();
+        ReviewRequest request =
+                new ReviewRequest(createReceipt(user), 4, null, Map.of("delivery", 5));
+
+        assertThrows(
+                ReviewRefusedException.class, () -> reviewService.submit(user.getId(), request));
+    }
+
     private void review(User user, int rating) {
-        reviewService.submit(user.getId(), new ReviewRequest(createReceipt(user), rating, null));
+        reviewService.submit(
+                user.getId(), new ReviewRequest(createReceipt(user), rating, null, null));
     }
 
     private BigDecimal planScore() {
